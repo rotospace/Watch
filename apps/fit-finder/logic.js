@@ -168,17 +168,44 @@
   }
 
   /*
+   * ============================================================
+   * CONFIG FLAG (open question): installSoldSeparately
+   * ------------------------------------------------------------
+   * Can the enterprise AI corporate install be bought without Ultra?
+   * Not decided yet. Default is false: anyone who needs a private
+   * install is recommended Ultra + install. Flip it to true in the
+   * FIT_FINDER_CONFIG block in index.html (or via configure()) and the
+   * install becomes an add-on to individual products instead.
+   * ============================================================
+   */
+  var CONFIG = { installSoldSeparately: false };
+
+  function configure(opts) {
+    if (opts && typeof opts.installSoldSeparately === "boolean") CONFIG.installSoldSeparately = opts.installSoldSeparately;
+    return settings();
+  }
+
+  function settings(override) {
+    var out = { installSoldSeparately: CONFIG.installSoldSeparately };
+    if (override && typeof override.installSoldSeparately === "boolean") out.installSoldSeparately = override.installSoldSeparately;
+    return out;
+  }
+
+  /*
    * Ultra rules (SPEC.md, "Recommendation"):
    *   1. Wants a dedicated/private install          -> Ultra + enterprise install
    *   2. Would end up with all four products         -> Ultra
    *   3. Multi-location/enterprise and 3 of 4         -> Ultra (recommended, with à la carte shown as the alternative)
    *   otherwise                                      -> the individual products they picked
    *
-   * OPEN QUESTION: rule 1 assumes the enterprise AI corporate install is only
-   * sold as part of Ultra. If it can be sold on its own, rule 1 should instead
-   * add the install to whatever individual products were picked.
+   * OPEN QUESTION, as a config flag: can the enterprise AI corporate install
+   * be bought apart from Ultra? See CONFIG.installSoldSeparately below.
+   *   false (default): rule 1 applies, a private install always means Ultra.
+   *   true: rule 1 is skipped; the install is attached as an add-on to
+   *         whatever rules 2-3 or the individual picks recommend.
    */
-  function recommend(answers) {
+  function recommend(answers, config) {
+    var cfg = settings(config);
     var cov = coverage(answers);
     var own = owned(answers);
     var picked = (answers.needs || []).filter(function (k) {
@@ -189,7 +216,7 @@
 
     var tier = "individual";
     var reason = "picked";
-    if (install) { tier = "ultra"; reason = "install"; }
+    if (install && !cfg.installSoldSeparately) { tier = "ultra"; reason = "install"; }
     else if (cov.length === 4) { tier = "ultra"; reason = "all-four"; }
     else if (bigOrg && cov.length === 3) { tier = "ultra"; reason = "scale"; }
 
@@ -216,17 +243,17 @@
       if (rec.reason === "all-four") return f === "new" ? "You'd use all of it. That's Ultra." : "You're an Ultra fit: you need everything.";
       return "You're an Ultra fit at your scale.";
     }
-    if (rec.products.length === 0) return "You're covered for now.";
+    if (rec.products.length === 0) return rec.includesInstall ? "The enterprise install is your fit." : "You're covered for now.";
     if (f === "client") return rec.products.length === 1 ? "One thing to add." : "Here's what to add.";
     return rec.products.length === 1 ? "One clear fit." : "Here's what fits.";
   }
 
   function recommendationLabel(rec) {
     if (rec.tier === "ultra") return "Front9 Ultra" + (rec.includesInstall ? " with the enterprise install" : "");
-    if (!rec.products.length) return "your Front9 setup";
+    if (!rec.products.length) return rec.includesInstall ? "the enterprise AI corporate install" : "your Front9 setup";
     var names = rec.products.map(function (k) { return PRODUCTS[k].label; });
-    if (names.length === 1) return names[0];
-    return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+    var label = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+    return rec.includesInstall ? label + ", plus the enterprise install" : label;
   }
 
   function doneSub(rec, answers) {
@@ -378,6 +405,8 @@
     owned: owned,
     coverage: coverage,
     needsInstallQuestion: needsInstallQuestion,
+    configure: configure,
+    settings: settings,
     buildPath: buildPath,
     recommend: recommend,
     revealHeadline: revealHeadline,

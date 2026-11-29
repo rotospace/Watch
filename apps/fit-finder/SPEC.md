@@ -47,10 +47,17 @@ An **unsure** install answer never forces Ultra. It adds a note that the call
 will cover shared cloud versus private install, and is saved as
 `installInterest: "unsure"` so sales can follow up.
 
-> **Open question:** can the enterprise AI corporate install be sold without
-> Ultra? Rule 1 assumes it can't. If it can, rule 1 should instead attach the
-> install to whatever individual products were picked, and the reveal screen
-> should show it as an add-on. It's one branch in `recommend()`.
+> **Open question, as a config flag: `installSoldSeparately`.** Can the
+> enterprise AI corporate install be bought without Ultra? Not decided yet.
+> The flag lives in the `FIT_FINDER_CONFIG` block at the bottom of
+> `index.html`.
+>
+> - `false` (default): rule 1 applies. Needing a private install always
+>   recommends Ultra + install.
+> - `true`: rule 1 is skipped. Rules 2 to 4 decide the products, and the
+>   install is attached as an add-on (`includesInstall: true` on an
+>   `individual` recommendation). The reveal shows the install chip under the
+>   picked products.
 
 ## Submission data model (`schema: 2`)
 
@@ -77,7 +84,7 @@ also reads the prototype's flat rows (no `schema` field).
 `app.js` picks the first that's available:
 
 1. **Claude artifact** (`window.claude`): the artifact's shared `leads` collection. The owner sees a Leads button.
-2. **Endpoint**: set `window.FIT_FINDER_CONFIG = { endpoint: "https://…" }` before `app.js`; each lead is POSTed as JSON. Use this to send leads to a CRM webhook (HubSpot, Zapier, etc.).
+2. **Endpoint**: set `endpoint` in the `FIT_FINDER_CONFIG` block in `index.html`; each lead is POSTed as JSON. Use this to send leads to a CRM webhook (HubSpot, Zapier, etc.).
 3. **Demo**: saved in the browser's localStorage. Add `?leads` to the URL to see the dashboard.
 
 ## Owner dashboard

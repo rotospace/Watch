@@ -127,6 +127,23 @@
     </div>
   </div>
 </div>
+<script>
+  /*
+   * Fit Finder settings. Edit here.
+   *
+   * installSoldSeparately  OPEN QUESTION, not decided yet.
+   *   Can the enterprise AI corporate install be bought apart from Ultra?
+   *   false (default): needing a private install always recommends Ultra + install.
+   *   true: the install is offered as an add-on to individual products.
+   *
+   * endpoint  Optional URL. Each lead is POSTed here as JSON (for a CRM webhook).
+   *   Leave it out and leads are saved in this browser (localStorage).
+   */
+  window.FIT_FINDER_CONFIG = Object.assign({
+    installSoldSeparately: false
+    // endpoint: "https://hooks.example.com/front9-leads"
+  }, window.FIT_FINDER_CONFIG || {});
+</script>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

@@ -124,3 +124,33 @@ test("entry links can preset familiarity and carry UTM tags", () => {
   assert.equal(e.owner, true);
   assert.equal(F.parseEntry("?f=bogus").familiarity, null);
 });
+
+test("installSoldSeparately flag: default keeps install inside Ultra", () => {
+  assert.equal(F.settings().installSoldSeparately, false);
+  const r = F.recommend(base({ companySize: "enterprise", needs: ["intel"], install: "yes" }));
+  assert.equal(r.tier, "ultra");
+  assert.equal(r.reason, "install");
+});
+
+test("installSoldSeparately flag: true attaches install to individual picks", () => {
+  const a = base({ companySize: "enterprise", needs: ["intel", "dev"], install: "yes" });
+  const r = F.recommend(a, { installSoldSeparately: true });
+  assert.equal(r.tier, "individual");
+  assert.deepEqual(r.products, ["intel", "dev"]);
+  assert.equal(r.includesInstall, true);
+  assert.equal(F.recommendationLabel(r), "Front9 Intel and Front9 Dev, plus the enterprise install");
+  // Other Ultra rules still apply, and keep the install.
+  const all = F.recommend(base({ companySize: "enterprise", needs: ["intel", "dev", "social", "apps"], install: "yes" }), { installSoldSeparately: true });
+  assert.equal(all.tier, "ultra");
+  assert.equal(all.reason, "all-four");
+  assert.equal(all.includesInstall, true);
+});
+
+test("configure() sets the flag for buildLead and resets cleanly", () => {
+  F.configure({ installSoldSeparately: true });
+  const lead = F.buildLead(base({ companySize: "enterprise", needs: ["apps"], install: "yes" }), { name: "A", email: "a@b.co", company: "C" }, { now: 1 });
+  assert.equal(lead.recommendation.tier, "individual");
+  assert.equal(lead.recommendation.includesInstall, true);
+  F.configure({ installSoldSeparately: false });
+  assert.equal(F.settings().installSoldSeparately, false);
+});

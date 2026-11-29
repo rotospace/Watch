@@ -202,7 +202,11 @@
         var names = rec.missing.map(function (k) { return P[k].label; });
         card.appendChild(el("p", "result-note", "Front9 Ultra bundles all four at a better rate if you expect to need " + names.join(", ") + " down the line."));
       }
-      if (rec.installInterest === "unsure") {
+      if (rec.includesInstall) {
+        // Only reachable when FIT_FINDER_CONFIG.installSoldSeparately is true.
+        card.appendChild(el("div", "install-chip", "+ Enterprise AI corporate install"));
+        card.appendChild(el("p", "result-note", "Added on its own: Front9 runs inside your company, with your SSO, your data residency rules, and your infrastructure."));
+      } else if (rec.installInterest === "unsure") {
         card.appendChild(el("p", "result-note", "We'll cover shared cloud versus a private install on the call."));
       }
     }
@@ -340,6 +344,7 @@
   renderOwned();
   applyCopy();
   var cfg = window.FIT_FINDER_CONFIG || {};
+  F.configure(cfg);
   if (window.claude && window.claude.use) {
     Promise.resolve(window.claude.use("db")).then(function (db) { if (db) useArtifactDb(db); else useLocal(); }).catch(useLocal);
     Promise.resolve(window.claude.use("downloads")).then(function (d) { window.__fitDownloads = d; }).catch(function () {});

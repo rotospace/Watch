@@ -12,6 +12,15 @@ cd apps/fit-finder && python3 -m http.server 8765
 # open http://localhost:8765/?leads      shows the Leads dashboard button
 ```
 
+## Settings
+
+Edit the `FIT_FINDER_CONFIG` block near the bottom of `index.html`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `installSoldSeparately` | `false` | **Open question.** `false`: a private-install answer always recommends Ultra + install. `true`: the install is an add-on to individual products. |
+| `endpoint` | not set | POST each lead as JSON to this URL (a CRM webhook). Without it, leads stay in the browser. |
+
 ## Test it
 
 ```bash
